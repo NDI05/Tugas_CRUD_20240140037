@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Aplikasi CRUD Data KTP - Sistem manajemen data Kartu Tanda Penduduk">
+    <title>Manajemen Data KTP</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+    <!-- Toast Notification -->
+    <div id="toast-container"></div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i data-lucide="credit-card" class="icon"></i>
+                </div>
+                <div>
+                    <h1>Manajemen Data KTP</h1>
+                    <p class="header-subtitle">Sistem Informasi Kartu Tanda Penduduk</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-container">
+
+        <!-- Form Section -->
+        <section class="card" id="form-section">
+            <div class="section-header">
+                <h2 id="form-title">
+                    <i data-lucide="plus-circle" class="icon icon-section"></i>
+                    Tambah Data KTP
+                </h2>
+                <button type="button" class="btn btn-ghost" id="btn-cancel-edit" style="display: none;" onclick="cancelEdit()">
+                    <i data-lucide="x" class="icon icon-sm"></i>
+                    Batal
+                </button>
+            </div>
+
+            <form id="ktp-form" autocomplete="off">
+                <input type="hidden" id="edit-id" value="">
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="nomorKtp">Nomor KTP</label>
+                        <input type="text" id="nomorKtp" name="nomorKtp"
+                               placeholder="Masukkan 16 digit nomor KTP"
+                               maxlength="16" pattern="\d{16}"
+                               required>
+                        <span class="form-hint">16 digit angka</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="namaLengkap">Nama Lengkap</label>
+                        <input type="text" id="namaLengkap" name="namaLengkap"
+                               placeholder="Masukkan nama lengkap"
+                               required>
+                    </div>
+
+                    <div class="form-group form-group-full">
+                        <label for="alamat">Alamat</label>
+                        <textarea id="alamat" name="alamat" rows="2"
+                                  placeholder="Masukkan alamat lengkap"
+                                  required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="tanggalLahir">Tanggal Lahir</label>
+                        <input type="date" id="tanggalLahir" name="tanggalLahir"
+                               required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="jenisKelamin">Jenis Kelamin</label>
+                        <select id="jenisKelamin" name="jenisKelamin" required>
+                            <option value="">-- Pilih Jenis Kelamin --</option>
+                            <option value="Laki-laki">Laki-laki</option>
+                            <option value="Perempuan">Perempuan</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary" id="btn-submit">
+                        <i data-lucide="save" class="icon icon-sm"></i>
+                        Simpan Data
+                    </button>
+                    <button type="reset" class="btn btn-secondary" onclick="cancelEdit()">
+                        <i data-lucide="rotate-ccw" class="icon icon-sm"></i>
+                        Reset
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Table Section -->
+        <section class="card">
+            <div class="section-header">
+                <h2>
+                    <i data-lucide="list" class="icon icon-section"></i>
+                    Daftar Data KTP
+                </h2>
+                <div class="table-info">
+                    <span id="total-data" class="badge">0 data</span>
+                    <button class="btn btn-ghost btn-sm" onclick="loadKtpData()">
+                        <i data-lucide="refresh-cw" class="icon icon-sm"></i>
+                        Refresh
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-wrapper">
+                <table id="ktp-table">
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Nomor KTP</th>
+                            <th>Nama Lengkap</th>
+                            <th>Alamat</th>
+                            <th>Tanggal Lahir</th>
+                            <th>Jenis Kelamin</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ktp-table-body">
+                        <tr class="empty-row">
+                            <td colspan="7">
+                                <div class="empty-state">
+                                    <i data-lucide="inbox" class="icon icon-empty"></i>
+                                    <p>Belum ada data KTP</p>
+                                    <span>Tambahkan data pertama melalui form di atas</span>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="delete-modal" class="modal-overlay" style="display: none;">
+        <div class="modal">
+            <div class="modal-icon">
+                <i data-lucide="alert-triangle" class="icon icon-modal"></i>
+            </div>
+            <h3>Konfirmasi Hapus</h3>
+            <p>Apakah Anda yakin ingin menghapus data KTP ini?</p>
+            <p class="modal-detail" id="delete-detail"></p>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeDeleteModal()">
+                    <i data-lucide="x" class="icon icon-sm"></i>
+                    Batal
+                </button>
+                <button class="btn btn-danger" id="btn-confirm-delete">
+                    <i data-lucide="trash-2" class="icon icon-sm"></i>
+                    Hapus
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay" style="display: none;">
+        <div class="spinner"></div>
+    </div>
+
+    <footer class="footer">
+        <p>CRUD KTP Application &mdash; Spring Boot & jQuery Ajax</p>
+    </footer>
+
+    <script src="js/app.js"></script>
+    <script>lucide.createIcons();</script>
+</body>
+</html>
